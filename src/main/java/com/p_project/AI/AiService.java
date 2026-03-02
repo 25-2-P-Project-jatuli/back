@@ -3,6 +3,7 @@ package com.p_project.AI;
 import com.p_project.message.MessagesEntity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -16,15 +17,16 @@ public class AiService {
 
     private final RestTemplate restTemplate;
 
-    // 내부 FastAPI 서버 포트 (다른 팀이 안 쓰는 포트로 사용)
-    private final String AI_SERVER_URL = "http://127.0.0.1:61299";
+    // 내부 FastAPI 서버 포트
+    @Value("${ai.server.url}")
+    private String aiServerUrl;
 
     // -----------------------------
     // 첫 질문
     // -----------------------------
     public String getFirstQuestion(String mode) {
 
-        String url = AI_SERVER_URL + "/api/ai/start?mode=" + mode;
+        String url = aiServerUrl + "/api/ai/start?mode=" + mode;
 
         Map res = restTemplate.getForObject(url, Map.class);
 
@@ -40,7 +42,7 @@ public class AiService {
         NextQuestionRequest req = NextQuestionRequest.from(mode, messages);
 
         NextQuestionResponse res = restTemplate.postForObject(
-                AI_SERVER_URL + "/api/ai/next-question",
+                aiServerUrl + "/api/ai/next-question",
                 req,
                 NextQuestionResponse.class
         );
@@ -59,7 +61,7 @@ public class AiService {
         FinalizeRequest req = FinalizeRequest.from(mode, messages);
 
         FinalizeResponse res = restTemplate.postForObject(
-                AI_SERVER_URL + "/api/ai/finalize",
+                aiServerUrl + "/api/ai/finalize",
                 req,
                 FinalizeResponse.class
         );
@@ -101,7 +103,7 @@ public class AiService {
                 .build();
 
         TitleResponse res = restTemplate.postForObject(
-                AI_SERVER_URL + "/api/ai/title",
+                aiServerUrl + "/api/ai/title",
                 req,
                 TitleResponse.class
         );
